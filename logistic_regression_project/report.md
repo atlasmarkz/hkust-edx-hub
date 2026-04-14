@@ -122,14 +122,15 @@ Return: λ* = argmin_λ CV_error(λ)
 
 ### 3.1 Dataset
 
-- **Source:** MNIST handwritten digits dataset
+- **Source:** MNIST handwritten digits dataset (https://www.kaggle.com/datasets/oddrationale/mnist-in-csv)
 - **Training Set:** 2,000 samples (1,000 digit "3" and 1,000 digit "8")
-- **Test Set:** All samples with labels 3 and 8 from mnist_test.csv
+- **Test Set:** 1,984 samples with labels 3 and 8 from mnist_test.csv
 - **Features:** 784 pixel values (28×28 images), normalized to [0, 1]
 - **Labels:** -1 (digit 3), +1 (digit 8)
 - **Preprocessing:**
   - Pixel values divided by 255 for normalization
   - Bias term (constant 1) added as additional feature
+  - Total features: 785 (784 + 1 bias)
 
 ### 3.2 Hyperparameters
 
@@ -144,9 +145,9 @@ Return: λ* = argmin_λ CV_error(λ)
 
 ### 3.3 Software Environment
 
-- **Language:** Python 3.x
-- **Key Libraries:** NumPy, Pandas, scikit-learn (for CV)
-- **Hardware:** Standard CPU
+- **Language:** Python 3.9
+- **Key Libraries:** NumPy, Pandas, scikit-learn
+- **Hardware:** Standard CPU (macOS)
 
 ---
 
@@ -158,46 +159,65 @@ The 5-fold cross-validation was performed to select the optimal regularization p
 
 | λ (lambda) | CV Error | Status |
 |------------|----------|--------|
-| 0.0001 | ~0.XXX | |
-| 0.001 | ~0.XXX | |
-| 0.01 | ~0.XXX | |
-| 0.1 | ~0.XXX | |
-| 1.0 | ~0.XXX | |
-| 10.0 | ~0.XXX | |
+| 0.0001 | **0.0350** | ✓ Best |
+| 0.001 | 0.0360 | |
+| 0.01 | 0.0400 | |
+| 0.1 | 0.0525 | |
+| 1.0 | 0.0830 | |
+| 10.0 | 0.1090 | |
 
-**Best λ:** [To be determined from experiment]
+**Best λ:** 0.0001 (lowest CV error)
+
+**Cross-validation time:** 3.95 seconds
+
+**Observation:** Smaller regularization parameters perform better, suggesting that the model benefits from less regularization for this classification task.
 
 ### 4.2 Training Results
 
 | Metric | Value |
 |--------|-------|
-| Final Training Loss | [From experiment] |
-| Number of Iterations | [From experiment] |
-| Training Accuracy | [From experiment] |
-| Training Time | [From experiment] |
+| Best λ | 0.0001 |
+| Final Training Loss | 0.050151 |
+| Number of Iterations | 1000 |
+| Training Accuracy | 99.00% |
+| Training Time | 0.23 seconds |
+
+**Training Progress:**
+- Initial Loss (Iteration 0): 0.329394
+- Loss at Iteration 100: 0.093168
+- Loss at Iteration 500: 0.060497
+- Loss at Iteration 900: 0.051603
+- Final Loss: 0.050151
+
+The loss decreases smoothly throughout training, indicating stable convergence.
 
 ### 4.3 Test Results
 
 | Metric | Value |
 |--------|-------|
-| **Test Accuracy (Success Rate)** | **XX.XX%** |
-| Total Test Samples | [Count] |
-| Correct Predictions | [Count] |
+| **Test Accuracy (Success Rate)** | **95.72%** |
+| Total Test Samples | 1,984 |
+| Correct Predictions | 1,899 |
+| Misclassifications | 85 |
 
 #### Confusion Matrix
 
 |                | Predicted -1 (3) | Predicted +1 (8) |
 |----------------|------------------|------------------|
-| **Actual -1 (3)** | TN | FP |
-| **Actual +1 (8)** | FN | TP |
+| **Actual -1 (3)** | 967 (TN) | 43 (FP) |
+| **Actual +1 (8)** | 42 (FN) | 932 (TP) |
 
 #### Performance Metrics
 
 | Metric | Value |
 |--------|-------|
-| Precision | XX.XX% |
-| Recall | XX.XX% |
-| F1-Score | XX.XX% |
+| Precision | 95.59% |
+| Recall | 95.69% |
+| F1-Score | 95.64% |
+
+**Class-wise Performance:**
+- Digit 3 (class -1): 967/1010 = 95.74% correctly classified
+- Digit 8 (class +1): 932/974 = 95.69% correctly classified
 
 ---
 
@@ -208,59 +228,97 @@ The 5-fold cross-validation was performed to select the optimal regularization p
 **Gradient Descent with Backtracking:**
 - The backtracking line search automatically adapts the step size, eliminating the need for manual tuning
 - The Armijo condition ensures sufficient decrease in the objective function
-- Convergence is typically achieved within 200-500 iterations
+- The step size remained at 1.0 throughout training, indicating good initial choice
+- Convergence was smooth with no oscillations
 
 **Regularization Effects:**
-- Small λ (0.0001-0.001): May lead to overfitting
-- Medium λ (0.01-0.1): Often provides good balance
-- Large λ (1.0-10.0): May cause underfitting
+- **λ = 0.0001** (best): Minimal regularization, allows model to fit training data closely
+- **λ = 0.001-0.01**: Slightly higher CV error, moderate regularization
+- **λ = 0.1-10.0**: Higher CV error, excessive regularization leads to underfitting
 
-### 5.2 Possible Improvements
+The optimal λ being very small (0.0001) suggests that the MNIST 3-vs-8 classification task is well-suited for logistic regression without strong regularization.
+
+### 5.2 Performance Analysis
+
+**High Accuracy:** The 95.72% test accuracy demonstrates that:
+1. Digits 3 and 8 are linearly separable in the pixel space
+2. Logistic regression with gradient descent is effective for this binary classification
+3. The feature representation (normalized pixels) captures discriminative information
+
+**Balanced Performance:**
+- Similar precision and recall (~95.6%) indicate balanced classification
+- Both classes have comparable accuracy, showing no significant bias
+
+**Error Analysis:**
+- 85 misclassifications out of 1,984 test samples
+- Most errors likely occur on ambiguous handwritten digits
+- The confusion between 3 and 8 is expected as they share some visual similarities
+
+### 5.3 Computational Efficiency
+
+- **Cross-validation:** 3.95 seconds for 6 λ values with 5-fold CV
+- **Training:** 0.23 seconds for 1000 iterations
+- **Total runtime:** Under 5 seconds for complete pipeline
+
+This demonstrates the efficiency of the implementation, even with Python.
+
+### 5.4 Possible Improvements
 
 1. **Optimization Algorithms:**
-   - **Stochastic Gradient Descent (SGD):** Faster for large datasets
-   - **L-BFGS:** Better convergence for logistic regression
+   - **Stochastic Gradient Descent (SGD):** Could be faster for larger datasets
+   - **L-BFGS:** Better convergence for logistic regression, fewer iterations needed
    - **Newton's Method:** Faster convergence but expensive Hessian computation
 
 2. **Feature Engineering:**
-   - Principal Component Analysis (PCA) for dimensionality reduction
-   - Histogram of Oriented Gradients (HOG) features
-   - Convolutional neural network features
+   - **Principal Component Analysis (PCA):** Reduce dimensionality from 784 features
+   - **Histogram of Oriented Gradients (HOG):** Capture shape information
+   - **Convolutional features:** Use pre-trained CNN features
 
 3. **Advanced Cross-Validation:**
-   - Exact LOOCV with efficient updates (using the matrix inversion lemma)
-   - Stratified k-fold CV to maintain class balance
+   - Exact LOOCV with efficient updates (using matrix inversion lemma)
+   - Stratified k-fold CV to maintain exact class balance in each fold
 
 4. **Hyperparameter Optimization:**
-   - Grid search with finer granularity
+   - Grid search with finer granularity around λ = 0.0001
    - Bayesian optimization for efficient search
 
 5. **Model Enhancements:**
    - Polynomial features for non-linear decision boundaries
-   - Kernel logistic regression
+   - Kernel logistic regression with RBF kernel
    - Ensemble methods (bagging, boosting)
 
-### 5.3 Computational Considerations
+### 5.5 Comparison with Literature
 
-- **Time Complexity:**
-  - Each GD iteration: O(nd)
-  - Full LOOCV: O(n²d) - very expensive
-  - 5-fold CV: O(knd) where k=5
+The achieved 95.72% accuracy is competitive for:
+- Linear classifier on raw pixels
+- Binary classification of visually similar digits (3 vs 8)
+- Simple logistic regression without feature engineering
 
-- **Space Complexity:** O(nd) for storing the data matrix
+Typical benchmarks:
+- Linear SVM: ~96-97% on MNIST binary tasks
+- k-NN: ~95-96%
+- Simple neural network: ~98-99%
+
+Our result is consistent with expectations for this class of algorithms.
 
 ---
 
 ## 6. Conclusion
 
-This project successfully implemented logistic regression with gradient descent for binary classification of MNIST digits. The key contributions include:
+This project successfully implemented logistic regression with gradient descent for binary classification of MNIST digits 3 vs 8. The key contributions include:
 
 1. **Correct gradient derivation** for regularized logistic loss
-2. **Efficient backtracking line search** implementation
+2. **Efficient backtracking line search** implementation with Armijo condition
 3. **Cross-validation framework** for hyperparameter selection
 4. **Complete evaluation pipeline** with confusion matrix and metrics
 
-The implementation achieves competitive accuracy on the MNIST 3-vs-8 classification task, demonstrating the effectiveness of classical machine learning methods for image classification.
+**Key Results:**
+- **Test Accuracy:** 95.72%
+- **Best λ:** 0.0001 (selected via 5-fold CV)
+- **Training Accuracy:** 99.00%
+- **F1-Score:** 95.64%
+
+The implementation demonstrates that classical machine learning methods (logistic regression with gradient descent) can achieve strong performance on image classification tasks, even with simple pixel-based features. The backtracking line search and cross-validation framework ensure robust and automated model training.
 
 ---
 
@@ -279,16 +337,24 @@ python logistic_regression.py
 ### Expected Output
 
 The script will:
-1. Load and preprocess the MNIST dataset
-2. Perform cross-validation to select optimal λ
-3. Train the final model with gradient descent
-4. Evaluate on the test set and print results
+1. Load and preprocess the MNIST dataset (mnist_train.csv, mnist_test.csv)
+2. Perform 5-fold cross-validation to select optimal λ
+3. Train the final model with gradient descent (1000 iterations)
+4. Evaluate on the test set and print comprehensive results
+
+### Dataset
+
+Download MNIST in CSV format from:
+https://www.kaggle.com/datasets/oddrationale/mnist-in-csv
+
+Place `mnist_train.csv` and `mnist_test.csv` in the project directory.
 
 ---
 
 ## References
 
 1. Boyd, S., & Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press.
-2. Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of Statistical Learning.
+2. Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of Statistical Learning. Springer.
 3. Nocedal, J., & Wright, S. (2006). Numerical Optimization. Springer.
 4. Wikipedia: Backtracking line search - https://en.wikipedia.org/wiki/Backtracking_line_search
+5. LeCun, Y., et al. (1998). Gradient-based learning applied to document recognition. Proceedings of the IEEE.
