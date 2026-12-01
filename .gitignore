@@ -177,3 +177,12 @@ derby.log
 !bbcsport.classes
 !bbcsport.docs
 !bbcsport.terms
+
+# Keep MSBD5001 assignment submission file
+!MSBD5001/prediction-ann.csv
+
+# ============================================
+# Keras / TensorFlow checkpoints
+# ============================================
+*.keras
+best_weights.keras
